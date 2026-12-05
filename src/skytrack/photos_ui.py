@@ -60,7 +60,8 @@ class Strip(Gtk.Box):
 class PhotoSection(Gtk.Box):
     """Bottom part of the boarding pass: photos from the linked album or from the trip days."""
 
-    __gsignals__ = {"manage-album": (GObject.SignalFlags.RUN_FIRST, None, (object,))}
+    __gsignals__ = {"manage-album": (GObject.SignalFlags.RUN_FIRST, None, (object,)),
+                    "recreate-album": (GObject.SignalFlags.RUN_FIRST, None, (object,))}
 
     def __init__(self, info, all_infos):
         super().__init__(orientation=Gtk.Orientation.VERTICAL, spacing=6, margin_top=6)
@@ -78,9 +79,9 @@ class PhotoSection(Gtk.Box):
         lab = Gtk.Label(label=_('ZDJĘCIA'), xalign=0)
         lab.add_css_class("pass-label")
         head.append(lab)
-        self.src = Gtk.Label(xalign=0, hexpand=True, ellipsize=3)
+        head.append(Gtk.Box(hexpand=True))
+        self.src = Gtk.Label(xalign=0, wrap=True, wrap_mode=2)      # PANGO_WRAP_WORD_CHAR
         self.src.add_css_class("pass-sub")
-        head.append(self.src)
         self.spinner = Gtk.Spinner(spinning=False, visible=False)
         head.append(self.spinner)
         refresh = Gtk.Button(icon_name="view-refresh-symbolic", tooltip_text=_('Odśwież zdjęcia'))
@@ -89,6 +90,7 @@ class PhotoSection(Gtk.Box):
         refresh.connect("clicked", lambda *_: self.load(force=True))
         head.append(refresh)
         self.append(head)
+        self.append(self.src)
 
         self.strip = Strip()
         self.append(self.strip)
@@ -104,11 +106,16 @@ class PhotoSection(Gtk.Box):
                                     tooltip_text=_('Otwórz Linux iCloud Photos i zaloguj się'))
         self.login_btn.add_css_class("flat")
         self.login_btn.connect("clicked", lambda *_: photos.open_app())
-        manage = Gtk.Button(label=_('Album…'), tooltip_text=_('Połącz album z iCloud albo utwórz go z dni podróży'))
+        manage = Gtk.Button(label=_('Zmień album') if info.trip.album else _('Połącz album'), tooltip_text=_('Połącz album z iCloud albo utwórz go z dni podróży'))
         manage.add_css_class("flat")
         manage.connect("clicked", lambda *_: self.emit("manage-album", info))
+        self.create_btn = Gtk.Button(label=_('Utwórz album'), visible=False,
+                                     tooltip_text=_('Utwórz w iCloud album o tej nazwie'))
+        self.create_btn.add_css_class("suggested-action")
+        self.create_btn.connect("clicked", lambda *_: self.emit("recreate-album", info))
         btns.append(self.login_btn)
         btns.append(self.open_btn)
+        btns.append(self.create_btn)
         btns.append(manage)
         self.append(btns)
 
@@ -125,6 +132,8 @@ class PhotoSection(Gtk.Box):
             self.open_btn.set_visible(False)
             refresh.set_visible(False)
             self._message(_('Po podróży pokażę tu zdjęcia z tych dni albo połącz album.'))
+        elif album and photos.album_missing(album):
+            self.load(force=True)       # gone from the album list: ask iCloud, not the thumbnail cache
         else:
             self.load()
 
@@ -161,7 +170,11 @@ class PhotoSection(Gtk.Box):
             self._message(photos.error_text(result))
             login = result.get("error") == "login_required"
             self.login_btn.set_visible(login)
-            self.open_btn.set_visible(not login and result.get("error") != "not_installed")
+            self.open_btn.set_visible(not login and result.get("error") not in ("not_installed", "album_not_found"))
+            if result.get("error") == "album_not_found":
+                self.src.set_label(_('album „{0}” — nie ma go już w iCloud').format(self.info.trip.album))
+                self.create_btn.set_visible(True)
+                self._message("")            # the line above already says it
             return False
         self.open_btn.set_visible(True)
         files, count = result.get("files", []), result.get("count")

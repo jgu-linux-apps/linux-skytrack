@@ -1,6 +1,8 @@
 """Planned flights → .ics for Linux iCloud Calendar (`linux-icloud-calendar --import`).
 Times carry the airport's own time zone (TZID), so the calendar shows them right in any zone."""
+import json
 import os
+import re
 import shutil
 import subprocess
 from datetime import date, datetime, timedelta, timezone
@@ -77,6 +79,50 @@ def ics(legs, now=None):
         lines += event(info, now)
     lines.append("END:VCALENDAR")
     return "\r\n".join(_fold(x) for x in lines) + "\r\n"
+
+
+CALENDAR_CACHE = os.path.join(os.environ.get("XDG_CACHE_HOME") or os.path.expanduser("~/.cache"),
+                              CALENDAR_APP, "cache.json")
+
+
+def _keys_in(text):
+    """(origin, dest, YYYYMMDD) of every SkyTrack-style event ("✈ AAA → BBB") in one .ics text."""
+    out = set()
+    for ev in text.split("BEGIN:VEVENT")[1:]:
+        ev = ev.replace("\r\n ", "").replace("\n ", "")          # unfold
+        m = re.search(r"^SUMMARY:✈ (\w{3,4}) → (\w{3,4})", ev, re.M)
+        d = re.search(r"^DTSTART[^:\n]*:(\d{8})", ev, re.M)
+        if m and d:
+            out.add((m.group(1), m.group(2), d.group(1)))
+    return out
+
+
+def existing_keys(path=None):
+    """Flights already in Linux iCloud Calendar, read from its local cache (no network).
+    The calendar gives imported events its own UID, so the match is route + departure day."""
+    try:
+        with open(path or CALENDAR_CACHE, encoding="utf-8") as f:
+            objs = json.load(f).get("objects", {})
+    except (OSError, ValueError):
+        return set()
+    keys = set()
+    for per_cal in objs.values():
+        for item in (per_cal or {}).values():
+            text = item[1] if isinstance(item, list) and len(item) > 1 else ""
+            if "✈" in text:
+                keys |= _keys_in(text)
+    return keys
+
+
+def leg_key(info):
+    t = info.trip
+    return (t.origin, t.dest, t.dep_date.replace("-", ""))
+
+
+def already_added(legs, path=None):
+    """Legs whose flight is already an event in the calendar."""
+    keys = existing_keys(path)
+    return [i for i in legs if leg_key(i) in keys]
 
 
 def export(legs, parent=None):

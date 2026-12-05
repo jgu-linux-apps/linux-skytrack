@@ -86,7 +86,7 @@ class PlanPage(Gtk.ScrolledWindow):
         # iCloud album (only when linux-icloud-photos is installed) ------------------------
         self.g_album = Adw.PreferencesGroup(
             title=_('Album w iCloud'),
-            description=_('Linux iCloud Photos utworzy pusty album na zdjęcia z tej podróży i połączy go z nią. Po powrocie uzupełnisz go jednym kliknięciem („Album…” na karcie lotu).'))
+            description=_('Linux iCloud Photos utworzy pusty album na zdjęcia z tej podróży i połączy go z nią. Po powrocie uzupełnisz go jednym kliknięciem („Zmień album” na karcie lotu).'))
         self.album_switch = Adw.SwitchRow(title=_('Utworzyć album w Linux iCloud Photos?'), active=True)
         self.album_switch.add_prefix(Gtk.Image.new_from_icon_name("folder-pictures-symbolic"))
         self.album_title = Adw.EntryRow(title=_('Tytuł albumu'))

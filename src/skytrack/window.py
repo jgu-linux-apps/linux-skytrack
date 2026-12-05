@@ -419,6 +419,30 @@ class MainWindow(Adw.ApplicationWindow):
         if partner is not None and partner.planned:
             legs.append(partner)
         legs.sort(key=lambda i: (i.trip.dep_date, i.trip.dep_time))
+        dup = calexport.already_added(legs)
+        if dup:
+            missing = [i for i in legs if i not in dup]
+            dlg = Adw.AlertDialog(
+                heading=_('Ten lot jest już w kalendarzu') if len(dup) == 1 else _('Te loty są już w kalendarzu'),
+                body="\n".join(calexport.summary(i) + " · " + i.trip.dep_date for i in dup))
+            dlg.add_response("cancel", _('Anuluj'))
+            if missing:
+                dlg.add_response("missing", _('Dodaj tylko brakujący'))
+                dlg.set_default_response("missing")
+            dlg.add_response("all", _('Dodaj mimo to'))
+            dlg.set_close_response("cancel")
+
+            def on_resp(_d, r):
+                if r == "missing":
+                    self._export_calendar(missing)
+                elif r == "all":
+                    self._export_calendar(legs)
+            dlg.connect("response", on_resp)
+            dlg.present(self)
+            return
+        self._export_calendar(legs)
+
+    def _export_calendar(self, legs):
         try:
             how = calexport.export(legs, self)
         except OSError as e:
@@ -587,6 +611,7 @@ class MainWindow(Adw.ApplicationWindow):
         if photos.available():
             section = PhotoSection(info, self.all_infos)
             section.connect("manage-album", lambda _s, i: self.manage_album(i))
+            section.connect("recreate-album", lambda _s, i: self._recreate_album(i))
             card.append(section)
         self.pass_holder.append(card)
 
@@ -662,7 +687,7 @@ class MainWindow(Adw.ApplicationWindow):
         dlg.connect("chosen", lambda _d, name: (on_chosen or self._set_album)(info.trip, name))
         dlg.present(self)
 
-    def _create_trip_album(self, name, trips):
+    def _create_trip_album(self, name, trips, on_done=None):
         """Create the album chosen while planning (empty for now) and keep it linked to the trip."""
         if not photos.empty_albums_supported():
             self.toasts.add_toast(Adw.Toast(title=_('Album nie powstał: zaktualizuj Linux iCloud Photos do 0.15.1'),
@@ -676,12 +701,26 @@ class MainWindow(Adw.ApplicationWindow):
                 verb = _('Utworzono') if result.get("created") else _('Połączono istniejący')
                 self.toasts.add_toast(Adw.Toast(title=_('{0} album „{1}” w iCloud').format(verb, name), timeout=4))
                 photos.forget_thumbs()
+                if on_done is not None:
+                    on_done()
             else:
                 self.toasts.add_toast(Adw.Toast(
                     title=_('Album nie powstał: {0}').format(photos.error_text(result)), timeout=6))
                 self._unlink_album(trips)
             return False
         photos.create_album(name, None, None, done, allow_empty=True)
+
+    def _recreate_album(self, info):
+        """The linked album is gone from iCloud: create it again under the same name.
+        Planned trip -> an empty album; a flown one -> the album dialog (fills it from the trip days)."""
+        if not info.planned:
+            self.manage_album(info)
+            return
+        trips = [info.trip]
+        partner = self._partner(info)
+        if partner is not None and partner.trip.album == info.trip.album:
+            trips.append(partner.trip)
+        self._create_trip_album(info.trip.album, trips, on_done=lambda: self.reload(select_id=info.trip.id))
 
     def _unlink_album(self, trips):
         for t in trips:

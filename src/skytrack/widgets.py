@@ -158,7 +158,7 @@ class PassCard(Gtk.Box):
             ed.add_css_class("flat")
             ed.connect("clicked", lambda *_: self.emit("edit", info.trip))
             if info.planned:
-                cal = Gtk.Button(label=_('📅 Do kalendarza'),
+                cal = Gtk.Button(icon_name="x-office-calendar-symbolic",
                                  tooltip_text=_('Dodaj ten lot (i powrót, jeśli jest) do kalendarza'))
                 cal.add_css_class("flat")
                 cal.connect("clicked", lambda *_: self.emit("calendar", info))

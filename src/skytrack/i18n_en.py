@@ -205,9 +205,9 @@ EN = {
     'Godzina startu (HH:MM, czas lokalny) — opcjonalnie': 'Take-off time (HH:MM, local time) — optional',
     'Powrót': 'Return',
     'Godzina startu powrotu (HH:MM, czas lokalny) — opcjonalnie': 'Return take-off time (HH:MM, local time) — optional',
-    'Linux iCloud Photos utworzy pusty album na zdjęcia z tej podróży i połączy go z nią. Po powrocie uzupełnisz go jednym kliknięciem („Album…” na karcie lotu).':
+    'Linux iCloud Photos utworzy pusty album na zdjęcia z tej podróży i połączy go z nią. Po powrocie uzupełnisz go jednym kliknięciem („Zmień album” na karcie lotu).':
         'Linux iCloud Photos will create an empty album for this trip’s photos and link it to the trip. '
-        'Back home, fill it with one click (“Album…” on the flight card).',
+        'Back home, fill it with one click (“Change album” on the flight card).',
     'Utworzyć album w Linux iCloud Photos?': 'Create an album in Linux iCloud Photos?',
     'Tytuł albumu': 'Album title',
     'Zapisz jako planowaną podróż': 'Save as a planned trip',
@@ -676,6 +676,15 @@ EN = {
     '1 wydarzenie': '1 event',
     '2 wydarzenia (wylot i powrót)': '2 events (outbound and return)',
     'Dodaj ten lot (i powrót, jeśli jest) do kalendarza': 'Add this flight (and its return, if any) to the calendar',
+    'album „{0}” — nie ma go już w iCloud': 'album “{0}” — no longer in iCloud',
+    'Utwórz album': 'Create album',
+    'Utwórz w iCloud album o tej nazwie': 'Create an album with this name in iCloud',
+    'Zmień album': 'Change album',
+    'Połącz album': 'Link album',
+    'Ten lot jest już w kalendarzu': 'This flight is already in the calendar',
+    'Te loty są już w kalendarzu': 'These flights are already in the calendar',
+    'Dodaj tylko brakujący': 'Add only the missing one',
+    'Dodaj mimo to': 'Add anyway',
     'Nie udało się zapisać pliku kalendarza: {0}': 'Could not write the calendar file: {0}',
     'Odznaki': 'Badges',
     'Otwieram Linux iCloud Calendar: {0}': 'Opening Linux iCloud Calendar: {0}',

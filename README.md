@@ -1,6 +1,6 @@
 # Linux-SkyTrack (linux-skytrack)
 
-**Current version: 1.6.0 (2026-11-22)**
+**Current version: 1.6.1 (2026-12-05)**
 
 A flight log and live flight tracker for Ubuntu. Log your trips, see them on a map (street, satellite or an offline outline map) with pins on every airport you have visited, and let SkyTrack count the kilometres and build statistics per year, month and day. Watch all air traffic around you live, listen to the control tower, track any flight by its number, add a flight by scanning its boarding pass, get a delay forecast before you fly, get a poster of your year in the air, and keep backups on your disk, in Google Drive or in iCloud Drive.
 
@@ -9,6 +9,10 @@ Part of the **JGu Linux Apps** series. Created by: JGu · Supported by Claude.
 ![icon](src/icons/hicolor/scalable/apps/linux-skytrack.svg)
 
 ## Version history
+
+### 1.6.1 (2026-12-05): calendar and album fixes
+- **Add to Calendar** checks Linux iCloud Calendar first: a flight that is already there is not added twice (you can still add only the missing leg, or add anyway). The button is now a calendar icon, so the card row fits.
+- **Trip album**: when the linked album no longer exists in iCloud, the card says so and offers **Create album** (same name, linked again) next to **Change album**. Buttons show full names; a long album name wraps.
 
 ### 1.6.0 (2026-11-22): boarding pass scan, flight status
 

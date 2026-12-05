@@ -235,6 +235,14 @@ def cached_albums():
         return [], 0
 
 
+def album_missing(name):
+    """True when a fresh cached album list exists and the name is not in it (renamed / deleted)."""
+    albums, when = cached_albums()
+    if not albums or time.time() - when >= CACHE_TTL:
+        return False
+    return name not in {a.get("name") for a in albums}
+
+
 def load_albums(callback, force=False):
     albums, when = cached_albums()
     if albums and not force and time.time() - when < CACHE_TTL:
